@@ -52,6 +52,8 @@ public class PlayerServiceTests {
                 {PlayerFactory.getPlayer().setRole(null), "Missing role"},
                 {PlayerFactory.getPlayer().setRole("God"), "Role not admin/user"},
                 {PlayerFactory.getPlayer().setLogin(null), "Missing login"},
+                {PlayerFactory.getPlayer().setGender(null), "Missing gender"},
+                {PlayerFactory.getPlayer().setGender("gender"), "Wrong gender"},
                 {PlayerFactory.getPlayer().setPassword(null), "Missing password"},
                 {PlayerFactory.getPlayer().setPassword(secure().nextAlphabetic(10)), "Password only letters"},
                 {PlayerFactory.getPlayer().setPassword(secure().nextNumeric(10)), "Password only numbers"},
