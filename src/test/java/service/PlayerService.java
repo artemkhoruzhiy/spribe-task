@@ -1,5 +1,6 @@
 package service;
 
+import config.Configuration;
 import enums.Role;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -31,7 +32,7 @@ public class PlayerService {
 
     private PlayerService() {
         this.requestSpecification = RestAssured.given()
-                .baseUri("http://3.68.165.45")
+                .baseUri(Configuration.getUrl())
                 .basePath("/player")
                 .contentType(ContentType.JSON)
                 .log().all();
@@ -71,10 +72,15 @@ public class PlayerService {
     }
 
     public Response deletePlayer(long playerId) {
+        return deletePlayerAs(Role.SUPERVISOR.name(), playerId);
+    }
+
+    public Response deletePlayerAs(String editor, long playerId) {
         String requestBody = String.format("{\"playerId\": %s}", playerId);
+        String requestUrl = String.format(DELETE_URL, editor);
 
         return requestSpecification.body(requestBody)
-                .delete(DELETE_URL);
+                .delete(requestUrl);
     }
 
 }

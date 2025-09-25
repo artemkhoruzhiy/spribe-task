@@ -1,6 +1,8 @@
 package test;
 
 import factory.PlayerFactory;
+import io.qameta.allure.Description;
+import io.qameta.allure.Issue;
 import io.restassured.response.Response;
 import model.PlayerModel;
 import model.Root;
@@ -22,6 +24,7 @@ public class PlayerServiceTests {
     private Long playerId;
 
     @Test
+    @Description("Test create player")
     public void testCreatePlayer() {
         this.player = PlayerFactory.getPlayer();
 
@@ -36,6 +39,7 @@ public class PlayerServiceTests {
         softAssert.assertAll();
     }
 
+    @Description("Test create player without required field")
     @Test(dataProvider = "missingRequiredFieldsData")
     public void testCreatePlayerWithMissingRequiredFields(PlayerModel playerModel, String validation) {
         Response response = playerService().createPlayer(playerModel);
@@ -63,6 +67,7 @@ public class PlayerServiceTests {
         };
     }
 
+    @Description("Test create player")
     @Test(dependsOnMethods = "testCreatePlayer")
     public void testGetPlayer() {
         Response playerResponse = playerService().getPlayer(this.playerId);
@@ -75,7 +80,9 @@ public class PlayerServiceTests {
         softAssert.assertAll();
     }
 
-    @Test(testName = "DEFECT: Returns 200 status instead 404")
+    @Issue("DEFECT: Returns 200 status instead 404")
+    @Description("Test GET not existing user")
+    @Test
     public void testGetNotExistingUser() {
         long randomId = RandomUtils.secure().randomLong(0, Long.MAX_VALUE);
         Response response = playerService().getPlayer(randomId);
@@ -84,6 +91,7 @@ public class PlayerServiceTests {
                 "Wrong status code when get not existing user");
     }
 
+    @Description("Test GET all players")
     @Test(dependsOnMethods = "testCreatePlayer")
     public void testGetAllPlayers() {
         Response response = playerService().getAllPlayers();
@@ -95,7 +103,9 @@ public class PlayerServiceTests {
         softAssert.assertAll();
     }
 
-    @Test(dependsOnMethods = "testGetPlayer", testName = "DEFECT: Password is missing in response")
+    @Issue("DEFECT: Password is missing in response")
+    @Description("Test Get Player")
+    @Test(dependsOnMethods = "testGetPlayer")
     public void testEditPlayer() {
         PlayerModel newPlayerData = PlayerFactory.getPlayer();
         Response response = playerService().editPlayer(newPlayerData, this.playerId);
@@ -106,7 +116,8 @@ public class PlayerServiceTests {
         softAssert.assertAll();
     }
 
-    @Test(testName = "DEFECT: 200 status when edit not existing user")
+    @Issue("DEFECT: 200 status when edit not existing user")
+    @Test
     public void testEditNotExistingPlayer() {
         PlayerModel newPlayerData = PlayerFactory.getPlayer();
         long randomPlayerId = RandomUtils.secure().randomLong(0, Long.MAX_VALUE);
@@ -116,12 +127,24 @@ public class PlayerServiceTests {
                 "Wrong status code when edit not existing player");
     }
 
+    @Description("Test Delete Player")
     @Test(dependsOnMethods = "testEditPlayer", alwaysRun = true)
     public void testDeletePlayer() {
         Response response = playerService().deletePlayer(this.playerId);
 
         Assert.assertEquals(response.statusCode(), HttpStatus.SC_NO_CONTENT,
                 "Wrong status code when delete player");
+    }
+
+    @Issue("DEFECT: Everybody can delete player")
+    @Test(dependsOnMethods = "testEditPlayer", alwaysRun = true)
+    @Description("Test Delete player as not admin/supervisor")
+    public void testDeletePlayerAsInvalidEditor() {
+        String invalidEditor = "simple_user";
+
+        Response response = playerService().deletePlayerAs(invalidEditor, this.playerId);
+
+        Assert.assertEquals(response.statusCode(), HttpStatus.SC_FORBIDDEN);
     }
 
 }
